@@ -4,20 +4,34 @@ Batch computation of interferometric coherence over a Sentinel-1 SLC time series
 `gpt` graphs driven by a small Python launcher. Two variants: VV only, and dual polarisation VV + VH
 (with a VH/VV coherence ratio computed afterwards).
 
-## Origin
+## Origin and credit
 
-This chain is a cleaned-up, documented rewrite of the SNAP graph and script I used operationally at
-Université Mohammed VI Polytechnique (UM6P, Morocco, Remote Sensing & GIS Engineer, 2023–2025) to
-map coherence after the **Al Haouz earthquake** (Morocco, 8 September 2023), at the request of the
-head of the laboratory. Compared with the original script:
+The SNAP graph and the batch logic come from the **Agricultural SandboxNL** project, which computed
+Sentinel-1 interferometric coherence over the Netherlands
+([ManuelHuber-Github/Agricultural-SandboxNL](https://github.com/ManuelHuber-Github/Agricultural-SandboxNL),
+folder `Sentinel 1 Interferometric Coherence`, GPL-2.0; GitHub author Manuel Huber, ESA-ESTEC).
+Its graph `4_CCD_Graph_param_coherence_TIF.xml` and its script
+`Calculating_Interferometric_Coherence_Batch_Script_SNAP_Python.py` were the starting point; the
+SNAP processing parameters (2 x 10 coherence window, SRTM 3 arc-second DEM, 13.93 m WGS84 output, no
+phase-ramp removal) are kept as in the original.
 
-- portable paths and a command-line interface instead of hard-coded Windows paths;
+> Kumar, V., Huber, M., Rommen, B. & Steele-Dunne, S. C. (2022). Agricultural SandboxNL: a
+> national-scale database of parcel-level processed Sentinel-1 SAR data. *Scientific Data*.
+> [doi:10.1038/s41597-022-01474-4](https://doi.org/10.1038/s41597-022-01474-4)
+
+I used that graph and script operationally at Université Mohammed VI Polytechnique (UM6P, Morocco,
+Remote Sensing & GIS Engineer, 2023–2025) to map coherence after the **Al Haouz earthquake**
+(Morocco, 8 September 2023), at the request of the head of the laboratory. This repository is the
+cleaned-up, documented version of that work. Changes from the SandboxNL script and graph:
+
+- portable paths and a command-line interface instead of hard-coded paths;
 - the acquisition date is parsed with a regular expression and fails loudly on an unexpected file
   name, instead of reading fixed character positions;
 - `gpt` is called with `subprocess.run` and an argument list (return code checked, errors logged)
   instead of `os.system` on a string;
-- graph parameters (`InputFile1`, `InputFile2`, `OutputFile`, `BurstFirst`, `BurstLast`) are
-  externalised and every node is named explicitly.
+- graph nodes named explicitly, and burst range (`BurstFirst`, `BurstLast`) exposed as parameters
+  alongside `InputFile1`, `InputFile2` and `OutputFile`;
+- a dual-polarisation VV + VH variant, with a VH/VV coherence ratio computed afterwards.
 
 ## Processing chain
 
@@ -120,7 +134,8 @@ Code comments and script messages are in French.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Sentinel-1 data: Copernicus, European Union / ESA.
+GNU General Public License v2.0, see [LICENSE](LICENSE), the licence of the Agricultural SandboxNL
+code this work derives from. Sentinel-1 data: Copernicus, European Union / ESA.
 
 ## Author
 

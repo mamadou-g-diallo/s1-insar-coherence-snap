@@ -2,7 +2,9 @@
   <!--
     Chaîne de calcul de cohérence interférométrique Sentinel-1 TOPS (SNAP GPT).
 
-    Origine : adapté du graphe utilisé opérationnellement à l'UM6P pour la
+    Origine : dérivé du graphe 4_CCD_Graph_param_coherence_TIF.xml du projet
+    Agricultural SandboxNL (github.com/ManuelHuber-Github/Agricultural-SandboxNL,
+    Manuel Huber, ESA-ESTEC, GPL-2.0), utilisé opérationnellement à l'UM6P pour la
     cartographie de cohérence/déplacement suite au séisme d'Al Haouz
     (Maroc, 8 septembre 2023), à la demande du responsable du laboratoire.
     Nettoyé et documenté ici pour une réutilisation future sans ambiguïté

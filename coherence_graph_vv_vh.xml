@@ -1,5 +1,8 @@
 <graph id="Graph">
   <!--
+    Variante VV+VH de coherence_graph_vv.xml, lui-même dérivé du graphe du projet
+    Agricultural SandboxNL (Manuel Huber, ESA-ESTEC, GPL-2.0).
+
     Chaîne de calcul de cohérence interférométrique Sentinel-1 TOPS (SNAP GPT),
     variante double polarisation VV + VH.
 

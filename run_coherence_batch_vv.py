@@ -2,9 +2,12 @@
 Calcul par lots de la cohérence interférométrique Sentinel-1 (SNAP GPT), sur
 des paires consécutives d'une série temporelle SLC triée par date.
 
-Origine : réécriture propre et documentée du script utilisé opérationnellement
+Origine : dérivé du script et du graphe SNAP du projet Agricultural SandboxNL
+(github.com/ManuelHuber-Github/Agricultural-SandboxNL, auteur GitHub Manuel
+Huber, ESA-ESTEC, licence GPL-2.0 ; Kumar et al., Scientific Data, 2022),
+puis réécriture propre et documentée du script utilisé opérationnellement
 à l'UM6P pour la cartographie de cohérence suite au séisme d'Al Haouz (Maroc,
-sept. 2023). Corrige par rapport à la version d'origine :
+sept. 2023). Changements par rapport au script SandboxNL :
   - chemins portables (plus de chemins Windows D:/... en dur) ;
   - extraction de la date par expression régulière plutôt que par position de
     caractère fixe (échoue explicitement si le nom de fichier ne correspond
