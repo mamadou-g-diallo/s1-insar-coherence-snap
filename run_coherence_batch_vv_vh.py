@@ -6,17 +6,14 @@ temporelle SLC triée par date.
 Variante de run_coherence_batch_vv.py (VV seule) - voir ce fichier pour la
 version d'origine. Différences :
   - utilise coherence_graph_vv_vh.xml (sortie 2 bandes : cohérence VV, VH) ;
-  - calcule en plus, en post-traitement Python (rasterio), le ratio VH/VV -
-    même logique que le RVI du pipeline principal (os1_feature_extraction.py),
-    qui n'est pas calculé dans SNAP mais après coup à partir des bandes
-    brutes. Un ratio bas signale une perte de cohérence de volume
-    (houppier) relativement plus marquée que la cohérence de surface/sol -
-    le signal attendu en cas de défoliation (cf. discussion RVI = 4*VH/(VV+VH)
-    dans le pipeline principal, même logique appliquée ici à la cohérence).
+  - calcule en plus, en post-traitement Python (rasterio), le ratio VH/VV,
+    comme on calcule habituellement les indices radar (RVI = 4*VH/(VV+VH))
+    après coup à partir des bandes brutes plutôt que dans SNAP. Un ratio bas
+    signale une perte de cohérence de volume (houppier) relativement plus
+    marquée que celle de la surface ou du sol.
 
 Prérequis : ESA SNAP installé avec le module Sentinel-1 Toolbox, l'exécutable
-`gpt` accessible (PATH ou --gpt-path), et rasterio (déjà une dépendance du
-pipeline principal, cf. requirements.txt).
+`gpt` accessible (PATH ou --gpt-path), et rasterio (cf. requirements.txt).
 
 À vérifier au premier run réel (cf. note dans coherence_graph_vv_vh.xml) :
 l'ordre des bandes en sortie (VV puis VH est l'ordre attendu vu l'ordre de

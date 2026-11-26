@@ -19,9 +19,8 @@
 
     Sortie : GeoTIFF à 2 bandes (cohérence VV, cohérence VH). Le ratio
     VH/VV n'est PAS calculé ici mais en aval, dans
-    run_coherence_batch_vv_vh.py - même logique que le RVI du pipeline
-    principal (os1_feature_extraction.py), qui n'est pas calculé dans la
-    chaîne SAR mais en post-traitement Python à partir des bandes brutes.
+    run_coherence_batch_vv_vh.py, en post-traitement Python à partir des
+    bandes brutes.
 
     Chaîne : Read -> Apply-Orbit-File -> TOPSAR-Split (IW1/IW2/IW3, VV+VH,
              x2 images) -> Back-Geocoding (coregistrement) -> Coherence

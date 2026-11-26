@@ -1,141 +1,127 @@
-# Cohérence interférométrique Sentinel-1 (SNAP GPT)
+# Sentinel-1 InSAR coherence in batch with ESA SNAP
 
-Chaîne de calcul de cohérence InSAR par lots, sur une série temporelle de
-produits SLC Sentinel-1. **Séparée du reste de ce dépôt** : elle utilise
-[ESA SNAP](https://step.esa.int/main/download/snap-download/) (Java,
-installation locale requise), pas la pile Python/rasterio du pipeline
-principal.
+Batch computation of interferometric coherence over a Sentinel-1 SLC time series, with ESA SNAP
+`gpt` graphs driven by a small Python launcher. Two variants: VV only, and dual polarisation VV + VH
+(with a VH/VV coherence ratio computed afterwards).
 
-## Origine et contexte
+## Origin
 
-Nettoyé et documenté à partir du graphe et du script utilisés
-opérationnellement à l'UM6P (dans le cadre du poste Remote Sensing & GIS
-Engineer, sept. 2023 – mars 2025) pour cartographier la cohérence et le
-déplacement du sol suite au **séisme d'Al Haouz** (Maroc, 8 septembre 2023),
-à la demande du responsable du laboratoire.
+This chain is a cleaned-up, documented rewrite of the SNAP graph and script I used operationally at
+Université Mohammed VI Polytechnique (UM6P, Morocco, Remote Sensing & GIS Engineer, 2023–2025) to
+map coherence after the **Al Haouz earthquake** (Morocco, 8 September 2023), at the request of the
+head of the laboratory. Compared with the original script:
 
-Repris ici pour deux raisons :
-1. le rendre réutilisable sans ambiguïté (noms de nœuds explicites, paramètres
-   externalisés au lieu d'être codés en dur, choix méthodologiques commentés) ;
-2. fournir l'outil qui manquait à l'exploration de la cohérence InSAR pour la
-   défoliation TBE (cf. section OS2 du README principal) — dès que des paires
-   SLC sur l'AOI Saguenay–Lac-Saint-Jean sont disponibles (l'acquisition ASF
-   avait été mise en pause, cf. historique du projet), cet outil calcule la
-   cohérence sans dépendre d'une librairie tierce non vérifiée.
+- portable paths and a command-line interface instead of hard-coded Windows paths;
+- the acquisition date is parsed with a regular expression and fails loudly on an unexpected file
+  name, instead of reading fixed character positions;
+- `gpt` is called with `subprocess.run` and an argument list (return code checked, errors logged)
+  instead of `os.system` on a string;
+- graph parameters (`InputFile1`, `InputFile2`, `OutputFile`, `BurstFirst`, `BurstLast`) are
+  externalised and every node is named explicitly.
 
-## Chaîne de traitement
+## Processing chain
 
 ```
-Read (x2, master+esclave)
-  -> Apply-Orbit-File (orbites précises, téléchargement automatique)
-  -> TOPSAR-Split (IW1, IW2, IW3 — x2 images chacune)
-  -> Back-Geocoding (coregistrement, DEM SRTM 3 arcsec)
-  -> Coherence (fenêtre 2 az. x 10 rg., par sous-fauchée)
-  -> TOPSAR-Deburst (par sous-fauchée)
-  -> TOPSAR-Merge (fusion IW1+IW2+IW3)
-  -> Terrain-Correction (géocodage WGS84, ~14 m)
+Read (master + slave)
+  -> Apply-Orbit-File (precise orbits, downloaded automatically)
+  -> TOPSAR-Split (IW1, IW2, IW3, for both images)
+  -> Back-Geocoding (co-registration, SRTM 3 arc-second DEM)
+  -> Coherence (2 azimuth x 10 range window, per sub-swath)
+  -> TOPSAR-Deburst (per sub-swath)
+  -> TOPSAR-Merge (IW1 + IW2 + IW3)
+  -> Terrain-Correction (WGS84, ~14 m)
   -> Write (GeoTIFF)
 ```
 
+All three sub-swaths are processed and merged, so the output covers the full swath width.
+
 <p align="center">
-  <img src="schema_InSAR.png" width="900" alt="Chaîne de traitement InSAR — graphes SNAP GPT et résumé du pipeline">
+  <img src="schema_InSAR.png" width="900" alt="InSAR processing chain: SNAP GPT graphs and pipeline summary">
 </p>
 
-Les blocs 1 à 3 du schéma correspondent à la chaîne ci-dessus (découpée par étape
-logique : split/orbite, coregistrement/interférogramme, filtrage de phase). Le
-bloc 4 (déroulement de phase, SNAPHU → déplacement → géocodage) est
-**l'extension prévue et non encore implémentée** décrite dans la limite
-ci-dessous — il ne fait pas partie de `run_coherence_batch_vv.py` aujourd'hui.
+Blocks 1 to 3 of the diagram (split and orbits, co-registration and interferogram, phase filtering)
+are what the scripts implement. Block 4 (phase unwrapping with SNAPHU, displacement, geocoding) is
+**not implemented here**; see the limitation below.
 
-## Limite méthodologique assumée
+## Known limitation
 
-Le graphe calcule une cohérence **sans retrait de la rampe de phase**
-(`subtractFlatEarthPhase=false`, `subtractTopographicPhase=false`). C'est
-suffisant pour une carte de cohérence (détection de changement de surface),
-et c'est le produit que ce graphe a été conçu pour fournir en lot sur une
-série temporelle complète. **Ce n'est pas suffisant pour extraire un
-déplacement en ligne de visée (LOS)** à partir de la phase : cela demande en
-plus le déroulement de phase (SNAPHU) et la conversion géométrique LOS, non
-inclus ici et généralement fait au cas par cas sur la paire d'intérêt plutôt
-qu'en lot.
+The graph computes coherence **without removing the phase ramp** (`subtractFlatEarthPhase=false`,
+`subtractTopographicPhase=false`). That is enough for a coherence map (surface change detection),
+which is the product this chain was designed to deliver in batch over a whole time series. It is
+**not enough to derive line-of-sight displacement** from the phase: that also needs phase
+unwrapping (SNAPHU) and the LOS geometric conversion, usually done case by case on the pair of
+interest rather than in batch.
 
-Autre limite : sans retrait de la rampe de phase, la cohérence peut être
-légèrement sous-estimée dans les zones à fort relief ou grande ligne de base
-(décorrélation géométrique confondue avec une vraie décorrélation temporelle)
-— pertinent pour un relief marqué comme l'Atlas, moins pour une zone plane.
+Without ramp removal, coherence can also be slightly underestimated over strong relief or long
+baselines, where geometric decorrelation is mixed with true temporal decorrelation. This matters for
+the Atlas mountains, much less for flat terrain.
 
-## Prérequis
+## Requirements
 
-- [ESA SNAP](https://step.esa.int/main/download/snap-download/) avec le
-  module Sentinel-1 Toolbox installé, exécutable `gpt` accessible (sur le
-  `PATH`, ou fourni via `--gpt-path`)
-- Accès Internet (téléchargement automatique des orbites précises et du DEM
-  SRTM au premier lancement)
-- Python 3 (script de lancement uniquement — aucune dépendance externe)
+- [ESA SNAP](https://step.esa.int/main/download/snap-download/) with the Sentinel-1 Toolbox, and
+  the `gpt` executable on the `PATH` (or passed with `--gpt-path`)
+- Internet access on the first run (precise orbits and SRTM DEM are downloaded automatically)
+- Python 3; the VV-only launcher has no external dependency, the VV + VH launcher needs `rasterio`
+  for the ratio (`pip install -r requirements.txt`)
 
-## Utilisation
+## Usage
 
 ```bash
 python3 run_coherence_batch_vv.py \
-    --input-dir /chemin/vers/SLC/ \
-    --output-dir /chemin/vers/sortie/ \
+    --input-dir /path/to/SLC/ \
+    --output-dir /path/to/output/ \
     --burst-first 1 --burst-last 9
 ```
 
-Génère une cohérence VV pour chaque **paire consécutive** de la série
-temporelle triée par date (stratégie standard pour un suivi de cohérence
-dans le temps). Reprise automatique : une paire déjà calculée (fichier de
-sortie déjà présent) est sautée.
+One VV coherence raster is produced for each **consecutive pair** of the date-sorted time series,
+the usual strategy for coherence monitoring. Runs are resumable: a pair whose output already exists
+is skipped. To check the generated pairs and commands without running SNAP, add `--dry-run`.
 
-Pour vérifier les paires et commandes générées sans exécuter SNAP :
-```bash
-python3 run_coherence_batch_vv.py --input-dir ... --output-dir ... --dry-run
-```
+Expected SLC file names follow the ESA convention
+`S1{A,B,C}_IW_SLC__1S{DV,DH,SV,SH}_YYYYMMDDTHHMMSS_..._....zip` (or `.SAFE`).
 
-### Variante double polarisation (VV + VH)
+### Dual polarisation (VV + VH)
 
-[`coherence_graph_vv_vh.xml`](coherence_graph_vv_vh.xml) +
-[`run_coherence_batch_vv_vh.py`](run_coherence_batch_vv_vh.py) calculent la
-cohérence VV **et** VH en une seule passe (`selectedPolarisations=VV,VH` sur
-les nœuds `Split`/`Deburst`/`Merge` — pas besoin de dupliquer la
-coregistration, qui ne dépend pas de la polarisation) :
+[`coherence_graph_vv_vh.xml`](coherence_graph_vv_vh.xml) and
+[`run_coherence_batch_vv_vh.py`](run_coherence_batch_vv_vh.py) compute VV **and** VH coherence in a
+single pass (`selectedPolarisations=VV,VH` on the Split, Deburst and Merge nodes); co-registration
+does not depend on polarisation, so it is not duplicated.
 
 ```bash
 python3 run_coherence_batch_vv_vh.py \
-    --input-dir /chemin/vers/SLC/ \
-    --output-dir /chemin/vers/sortie/ \
+    --input-dir /path/to/SLC/ \
+    --output-dir /path/to/output/ \
     --burst-first 1 --burst-last 9
 ```
 
-Sortie par paire : `Coherence_VV_VH_{d1}_{d2}.tif` (2 bandes : VV puis VH) et
-`Coherence_ratio_VHVV_{d1}_{d2}.tif` (ratio VH/VV, calculé en Python via
-rasterio — même logique que le RVI du pipeline principal, qui n'est pas non
-plus calculé dans SNAP). Motivation : VH est plus sensible à la diffusion de
-volume (houppier) que VV, donc potentiellement plus diagnostique d'une
-défoliation — cf. discussion dans le README principal. Dépendance
-supplémentaire par rapport au script VV seul : `rasterio` (déjà utilisé par
-le pipeline principal). Ajouter `--no-ratio` pour ne garder que la sortie
-SNAP brute.
+Output per pair: `Coherence_VV_VH_{d1}_{d2}.tif` (2 bands, VV then VH) and
+`Coherence_ratio_VHVV_{d1}_{d2}.tif` (VH/VV ratio, computed in Python with rasterio). VH is more
+sensitive to volume scattering (canopy) than VV, so a low ratio points to a loss of volume
+coherence. Add `--no-ratio` to keep only the raw SNAP output. SNAP does not guarantee the band
+order in every case, so the script prints the band names it reads for each pair.
 
-### Trouver la plage de bursts (`--burst-first`/`--burst-last`)
+### Finding the burst range (`--burst-first` / `--burst-last`)
 
-Dépend de l'AOI et doit être redéterminée pour chaque nouvelle zone d'étude :
-ouvrir un des produits SLC dans SNAP Desktop (Graph Builder ou simple
-ouverture), afficher la sous-fauchée concernée, et lire les index de burst
-qui couvrent l'AOI dans le panneau d'information du produit — ou utiliser
-`TOPSAR-Split` en mode interactif une fois pour identifier visuellement la
-plage avant de la réutiliser en lot.
+The range depends on the area of interest and must be set again for each new site: open one SLC
+product in SNAP Desktop, display the relevant sub-swath and read the burst indices covering the
+area in the product information panel, or run `TOPSAR-Split` interactively once.
 
-## Fichiers
+## Files
 
-- [`coherence_graph_vv.xml`](coherence_graph_vv.xml) — graphe SNAP GPT, VV seule
-  (paramètres : `InputFile1`, `InputFile2`, `OutputFile`, `BurstFirst`,
-  `BurstLast`)
-- [`run_coherence_batch_vv.py`](run_coherence_batch_vv.py) — script de lancement en
-  lot sur une série temporelle SLC (VV seule)
-- [`coherence_graph_vv_vh.xml`](coherence_graph_vv_vh.xml) — variante double
-  polarisation VV+VH (mêmes paramètres)
-- [`run_coherence_batch_vv_vh.py`](run_coherence_batch_vv_vh.py) — script de
-  lancement correspondant, avec calcul du ratio VH/VV en post-traitement
-- [`schema_InSAR.png`](schema_InSAR.png) — schéma du pipeline (graphes GPT +
-  résumé), blocs 1-3 implémentés ici, bloc 4 (déroulement de phase) à venir
+| File | Content |
+|---|---|
+| [`coherence_graph_vv.xml`](coherence_graph_vv.xml) | SNAP GPT graph, VV only |
+| [`run_coherence_batch_vv.py`](run_coherence_batch_vv.py) | batch launcher over an SLC time series (VV) |
+| [`coherence_graph_vv_vh.xml`](coherence_graph_vv_vh.xml) | dual-polarisation VV + VH graph (same parameters) |
+| [`run_coherence_batch_vv_vh.py`](run_coherence_batch_vv_vh.py) | matching launcher, with the VH/VV ratio |
+| [`schema_InSAR.png`](schema_InSAR.png) | diagram of the chain (GPT graphs and summary) |
+
+Code comments and script messages are in French.
+
+## License
+
+MIT, see [LICENSE](LICENSE). Sentinel-1 data: Copernicus, European Union / ESA.
+
+## Author
+
+Mamadou Galy Diallo, [github.com/mamadou-g-diallo](https://github.com/mamadou-g-diallo)
