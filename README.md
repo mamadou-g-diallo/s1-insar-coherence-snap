@@ -151,7 +151,7 @@ Code comments and script messages are in French.
 
 The graph and batch logic derive from Agricultural SandboxNL (see Origin and credit). The clean-up of
 the launchers (command-line interface, date parsing, error handling, dual-polarisation variant) was
-done with the help of an AI coding tool and checked by the author on the Al Haouz data.
+done with the help of an AI coding tool and reviewed by the author.
 
 ## License
 
