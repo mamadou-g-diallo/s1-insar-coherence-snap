@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use these scripts, please cite them and the Agricultural SandboxNL paper they derive from."
+title: "Sentinel-1 InSAR coherence in batch with ESA SNAP"
+type: software
+authors:
+  - family-names: Diallo
+    given-names: Mamadou Galy
+date-released: 2026-11-26
+license: GPL-2.0-only
+repository-code: "https://github.com/mamadou-g-diallo/s1-insar-coherence-snap"
+keywords:
+  - Sentinel-1
+  - InSAR
+  - coherence
+  - ESA SNAP
+references:
+  - type: article
+    title: "Agricultural SandboxNL: a national-scale database of parcel-level processed Sentinel-1 SAR data"
+    authors:
+      - family-names: Kumar
+        given-names: Vineet
+      - family-names: Huber
+        given-names: Manuel
+      - family-names: Rommen
+        given-names: Björn
+      - family-names: Steele-Dunne
+        given-names: Susan C.
+    journal: "Scientific Data"
+    year: 2022
+    doi: 10.1038/s41597-022-01474-4

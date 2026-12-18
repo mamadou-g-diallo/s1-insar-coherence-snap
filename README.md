@@ -4,6 +4,21 @@ Batch computation of interferometric coherence over a Sentinel-1 SLC time series
 `gpt` graphs driven by a small Python launcher. Two variants: VV only, and dual polarisation VV + VH
 (with a VH/VV coherence ratio computed afterwards).
 
+## Quick look
+
+Check the pairs and the `gpt` commands before running SNAP (three SLC products here, so two
+consecutive pairs; messages are in French, paths shortened):
+
+```console
+$ python3 run_coherence_batch_vv.py --input-dir slc/ --output-dir out/ \
+      --burst-first 3 --burst-last 6 --dry-run
+3 produits SLC triés par date, 2 paires consécutives à traiter.
+  [dry-run] gpt .../coherence_graph_vv.xml -J-Xms8G -J-Xmx16G -PInputFile1=slc/S1A_IW_SLC__1SDV_20230830T182520_...zip -PInputFile2=slc/S1A_IW_SLC__1SDV_20230911T182520_...zip -PBurstFirst=3 -PBurstLast=6 -POutputFile=out/Coherence_VV_20230830_20230911.tif
+  [dry-run] gpt .../coherence_graph_vv.xml -J-Xms8G -J-Xmx16G -PInputFile1=slc/S1A_IW_SLC__1SDV_20230911T182520_...zip -PInputFile2=slc/S1A_IW_SLC__1SDV_20230923T182521_...zip -PBurstFirst=3 -PBurstLast=6 -POutputFile=out/Coherence_VV_20230911_20230923.tif
+
+Terminé, aucune erreur.
+```
+
 ## Origin and credit
 
 The SNAP graph and the batch logic come from the **Agricultural SandboxNL** project, which computed
@@ -131,6 +146,12 @@ area in the product information panel, or run `TOPSAR-Split` interactively once.
 | [`schema_InSAR.png`](schema_InSAR.png) | diagram of the chain (GPT graphs and summary) |
 
 Code comments and script messages are in French.
+
+## Acknowledgements
+
+The graph and batch logic derive from Agricultural SandboxNL (see Origin and credit). The clean-up of
+the launchers (command-line interface, date parsing, error handling, dual-polarisation variant) was
+done with the help of an AI coding tool and checked by the author on the Al Haouz data.
 
 ## License
 

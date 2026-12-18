@@ -1,0 +1,25 @@
+2026-12-18  Mamadou Galy Diallo
+
+	* README.md: Quick look (dry run) and Acknowledgements sections.
+	* ChangeLog, CITATION.cff: new files.
+
+2026-11-26  Mamadou Galy Diallo
+
+	* README.md, LICENSE: credit to the Agricultural SandboxNL project (Manuel
+	Huber, ESA-ESTEC; Kumar et al., Scientific Data, 2022), from which the
+	SNAP graph and the launcher derive; licence changed from MIT to GPL-2.0,
+	the licence of the original code.
+	* Standalone repository: chain extracted from the spruce budworm study with
+	its history; README in English, requirements.txt, .gitignore.
+
+2026-09-14  Mamadou Galy Diallo
+
+	* coherence_graph_vv.xml, run_coherence_batch_vv.py: renamed from
+	coherence_graph.xml and run_coherence_batch.py.
+	* coherence_graph_vv_vh.xml, run_coherence_batch_vv_vh.py: dual-polarisation
+	variant with the VH/VV coherence ratio.
+	* schema_InSAR.png: diagram of the chain.
+
+2026-09-13  Mamadou Galy Diallo
+
+	* Documented SNAP GPT coherence chain.
